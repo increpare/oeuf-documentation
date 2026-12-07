@@ -870,6 +870,7 @@
 <h4 tabindex="-1" class="mt-3 mb-2 opacity-75" id="section-522-img-srcmap-editor-imagestrigger_2_arealabelsvg--arealabel"><span class="h-tile" aria-hidden="true"><img class="img-fluid rounded shadow-sm d-block my-3" alt="" src="./map-editor-images/line/trigger_2_arealabel.svg" width="36" height="36"></span><span class="h-text">5.2.2 arealabel</span></h4>
 <p><img class="img-fluid rounded shadow-sm d-block my-3" height="300" alt="image" src="./map-editor-images/arealabel_props.png" width="396"></p>
 <p>'arealabel' trigger boxes display a message on screen when the player enters them, independently of checkpoints.  If the <strong>Name</strong> field matches a built-in location name (case-sensitive), then the game localises it - e.g. entering <code>FOREST</code> displays "The Forest of Branching Paths" in English.  Otherwise it just displays your text verbatim, so entering <code>Hello, world!</code> displays "Hello, world!".</p>
+<p>In on-screen messages (checkpoints, <code>arealabel</code>s etc.) you can type <code>\n</code> for a line break (or <code>\\n</code> to display <code>\n</code> verbatim rather than a new line. )</p>
 <p><img class="img-fluid rounded shadow-sm d-block my-3" height="300" alt="image" src="./map-editor-images/arealabel2.png" width="476"></p>
 <h4 tabindex="-1" class="mt-3 mb-2 opacity-75" id="section-523-img-srcmap-editor-imagestrigger_3_killboxsvg--killbox"><span class="h-tile" aria-hidden="true"><img class="img-fluid rounded shadow-sm d-block my-3" alt="" src="./map-editor-images/line/trigger_3_killbox.svg" width="36" height="36"></span><span class="h-text">5.2.3 KILLBOX</span></h4>
 <p><img class="img-fluid rounded shadow-sm d-block my-3" height="300" alt="image" src="./map-editor-images/killbox.png" width="475"></p>
@@ -979,7 +980,7 @@ Creates a new empty layer.</p>
 <p>This is a <em>very</em> useful tool when you've left a multiplayer editing server open overnight and want to know what happened while you were away.</p>
 <hr class="my-5 opacity-0">
 <h2 tabindex="-1" class="mt-5 mb-3 pb-2 border-bottom" id="section-10-map-file-format-specs"><span class="h-tile h-num" aria-hidden="true">10</span><span class="h-text"><span class="visually-hidden">10. </span>Map file format specs</span></h2>
-<p>Oeuf stores its maps as UTF-8 plaintext, with space-separated values.  Each line starts with a token which indicates the type of data stored, and then information about it.  This describes the current format : main <code>version 5</code> and <code>entities_version 6</code> (they're versioned separately because voxel parsing is done in C++, separately to GDScript entity parsing which changes more frequently).  This is not a comprehensive spec, the idea is to give you enough to get started parsing/generating if you want to.  Happy to explain more if you want to know more.  Just drop me an e-mail.</p>
+<p>Oeuf stores its maps as UTF-8 plaintext, with space-separated values.  Each line starts with a token which indicates the type of data stored, and then information about it.  This describes the current format : main <code>version 5</code> and <code>entities_version 7</code> (voxel and entity data are versioned separately).  This is not a comprehensive spec, the idea is to give you enough to get started parsing/generating if you want to.  Happy to explain more if you want to know more.  Just drop me an e-mail.</p>
 <p>Write the records in the order below, with <code>version 5</code> at the very start of the file.  All layer indices are zero-based and refer to the order of the <code>l</code> records.  Coordinates and extents are integers, except for the camera fields (<code>cp</code>, <code>cbr</code>, <code>crr</code>), which use floating-point numbers.</p>
 <ul>
 <li><strong>version</strong> <code>VERSION_NUMBER</code><ul>
@@ -1000,7 +1001,7 @@ Creates a new empty layer.</p>
 <li><strong>cp</strong> <code>X</code> <code>Y</code> <code>Z</code> : editor position (camera rig origin)</li>
 <li><strong>cbr</strong> <code>X</code> <code>Y</code> <code>Z</code> : editor camera base rotation (Euler angles, in radians)</li>
 <li><strong>crr</strong> <code>X</code> <code>Y</code> <code>Z</code> : rotation of the camera base's child rotation node (Euler angles, in radians)</li>
-<li><strong>entities_version</strong> <code>ENTITY_VERSION_NUMBER</code> : <code>6</code>.</li>
+<li><strong>entities_version</strong> <code>ENTITY_VERSION_NUMBER</code> : <code>7</code>.</li>
 <li><strong>entities</strong> <code>ENTITY_COUNT</code> : number of entities</li>
 <li><strong>e</strong> <code>"ENTITY_NAME"</code> <code>ENTITY_TYPE</code> <code>X</code> <code>Y</code> <code>Z</code> <code>LAYER</code> <code>FLAGS</code> […FLAG-DEPENDENT FIELDS] <code>"PLACED_USER_ID"</code> <code>"PLACED_USER_DISPLAY_NAME"</code> <code>"EDITED_USER_ID"</code> <code>"EDITED_USER_DISPLAY_NAME"</code> […TRIGGER-BOX EXTENTS]<ul>
 <li><code>e</code> : "this is an entity"</li>
@@ -1010,7 +1011,7 @@ Creates a new empty layer.</p>
 <li><code>LAYER</code> : entity layer index</li>
 <li><code>FLAGS</code> : bitfield controlling which optional fields follow immediately after <code>FLAGS</code>, in the order below.  Add the values of the fields which are present; use 0 if none are present.<ul>
 <li>If <code>bit0</code> (value <code>1</code>) is set : include <code>DIR_PLUS_ONE</code> (stores <code>dir+1</code>)</li>
-<li>If <code>bit1</code> (value <code>2</code>) is set : include <code>"META"</code></li>
+<li>If <code>bit1</code> (value <code>2</code>) is set : include <code>"META"</code>. Inside the quotes, <code>\n</code> is a line break and <code>\\n</code> displays a literal <code>\n</code>.</li>
 <li>If <code>bit2</code> (value <code>4</code>) is set : include <code>"ASSET_NAME"</code> (e.g. <code>"Bonfire.tscn"</code>)</li>
 <li>If <code>bit3</code> (value <code>8</code>) is set : include <code>COLOUR</code>, a star palette index (0 to 6, in red/orange/yellow/green/blue/indigo/violet order).  It is written as a decimal integer; the stored range is 0 to 255.</li></ul></li>
 <li>The four user-attribution strings always follow the flag-dependent fields, even when empty (<code>""</code>).  They identify who placed the entity and who last edited it, respectively.  User IDs are strings, not integers.</li>
